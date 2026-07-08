@@ -9,7 +9,7 @@ interface ReportTriggerProps {
   lang?: string;
 }
 
-export default function ReportTrigger({ jobId, lang }: ReportTriggerProps) {
+export default function ReportTrigger({ jobId, lang = "mz" }: ReportTriggerProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (

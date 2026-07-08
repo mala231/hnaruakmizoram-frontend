@@ -1,39 +1,31 @@
-export interface FallbackCategory {
-  id: number;
-  name: string;
-  createdAt: Date;
-}
+/**
+ * Static fallback data shown when the backend API is unreachable.
+ * These reflect the 11 official districts of Mizoram + default categories.
+ */
 
-export interface FallbackLocation {
-  id: number;
-  name: string;
-  createdAt: Date;
-}
-
-export const FALLBACK_CATEGORIES: FallbackCategory[] = [
-  { id: -99, name: "Categories", createdAt: new Date() },
-  { id: 1, name: "Sorkar Hna (Government Job)", createdAt: new Date() },
-  { id: 2, name: "Private Sector", createdAt: new Date() },
-  { id: 3, name: "Office Assistant / Clerk", createdAt: new Date() },
-  { id: 4, name: "Driver / Delivery", createdAt: new Date() },
-  { id: 5, name: "Hotel / Restaurant", createdAt: new Date() },
-  { id: 6, name: "Retail / Shop Assistant", createdAt: new Date() },
-  { id: 7, name: "Security Guard", createdAt: new Date() },
-  { id: 8, name: "Teaching / Education", createdAt: new Date() },
-  { id: 9, name: "Healthcare / Nurse", createdAt: new Date() },
-  { id: 10, name: "Domestic Help / Maid", createdAt: new Date() },
+export const FALLBACK_DISTRICTS = [
+  { id: 1, name: "Aizawl" },
+  { id: 2, name: "Lunglei" },
+  { id: 3, name: "Champhai" },
+  { id: 4, name: "Serchhip" },
+  { id: 5, name: "Kolasib" },
+  { id: 6, name: "Lawngtlai" },
+  { id: 7, name: "Mamit" },
+  { id: 8, name: "Saitual" },
+  { id: 9, name: "Khawzawl" },
+  { id: 10, name: "Hnahthial" },
+  { id: 11, name: "Siaha" },
 ];
 
-export const FALLBACK_DISTRICTS: FallbackLocation[] = [
-  { id: 1, name: "Aizawl", createdAt: new Date() },
-  { id: 2, name: "Lunglei", createdAt: new Date() },
-  { id: 3, name: "Siaha", createdAt: new Date() },
-  { id: 4, name: "Champhai", createdAt: new Date() },
-  { id: 5, name: "Kolasib", createdAt: new Date() },
-  { id: 6, name: "Serchhip", createdAt: new Date() },
-  { id: 7, name: "Lawngtlai", createdAt: new Date() },
-  { id: 8, name: "Mamit", createdAt: new Date() },
-  { id: 9, name: "Saitual", createdAt: new Date() },
-  { id: 10, name: "Khawzawl", createdAt: new Date() },
-  { id: 11, name: "Hnahthial", createdAt: new Date() },
+export const FALLBACK_CATEGORIES = [
+  { id: 1, name: "Government" },
+  { id: 2, name: "Private" },
+  { id: 3, name: "NGO / Non-profit" },
+  { id: 4, name: "Healthcare" },
+  { id: 5, name: "Education" },
+  { id: 6, name: "IT / Technology" },
+  { id: 7, name: "Construction" },
+  { id: 8, name: "Sales & Marketing" },
+  { id: 9, name: "Hospitality" },
+  { id: 10, name: "Others" },
 ];

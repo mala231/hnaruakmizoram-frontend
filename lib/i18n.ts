@@ -1,45 +1,35 @@
-import mzTranslations from "../messages/mz.json";
-import enTranslations from "../messages/en.json";
+import en from "@/messages/en.json";
+import mz from "@/messages/mz.json";
 
-const translationsMap: Record<string, any> = {
-  mz: mzTranslations,
-  en: enTranslations,
-};
+type MessageKey = string;
+
+const messages: Record<string, Record<string, any>> = { en, mz };
 
 /**
- * Accesses Mizo or English translations using dot-notation.
- * Respects the "lang" cookie on the client, or uses the passed "lang" parameter.
+ * Returns a translated string for the given key and language.
+ * Falls back to English if the Mizo translation is missing.
+ * Supports dot-notation keys like "nav.home".
  */
-export function t(key: string, lang?: string): string {
-  let currentLang = lang;
-
-  if (!currentLang) {
-    if (typeof window !== "undefined") {
-      const match = document.cookie.match(/lang=([^;]+)/);
-      currentLang = match ? match[1] : "mz";
-    } else {
-      currentLang = "mz"; // Default server fallback if not explicitly passed
-    }
-  }
-
-  if (!translationsMap[currentLang]) {
-    currentLang = "mz";
-  }
+export function t(key: MessageKey, lang: string): string {
+  const locale = lang === "mz" ? "mz" : "en";
+  const source = messages[locale] || messages["en"];
 
   const keys = key.split(".");
-  let current: any = translationsMap[currentLang];
-
+  let result: any = source;
   for (const k of keys) {
-    if (current && typeof current === "object" && k in current) {
-      current = current[k];
-    } else {
-      // Fallback to Mizo translation if missing in target language
-      if (currentLang !== "mz") {
-        return t(key, "mz");
-      }
-      return key;
-    }
+    result = result?.[k];
+    if (result === undefined) break;
   }
 
-  return typeof current === "string" ? current : key;
+  // Fallback to English if missing in current locale
+  if (result === undefined || result === null) {
+    let fallback: any = messages["en"];
+    for (const k of keys) {
+      fallback = fallback?.[k];
+      if (fallback === undefined) break;
+    }
+    return typeof fallback === "string" ? fallback : key;
+  }
+
+  return typeof result === "string" ? result : key;
 }

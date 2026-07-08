@@ -150,10 +150,11 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
       return;
     }
 
-    // Validate phone
-    const phoneRegex = /^(?:\+91|0)?[6-9]\d{9}$/;
-    if (!phoneRegex.test(profilePhone.replace(/\s+/g, ""))) {
-      triggerAlert("error", "Phone number a dik lo (digit 10 a ni tur a ni).");
+    // Validate phone — accept any reasonable number (7–15 digits, optional +/spaces/dashes)
+    const normalizedPhone = profilePhone.replace(/[\s\-\(\)]/g, "");
+    const phoneRegex = /^\+?\d{7,15}$/;
+    if (!phoneRegex.test(normalizedPhone)) {
+      triggerAlert("error", "Phone number a dik lo (digit 7–15 a ni tur a ni).");
       setUpdatingProfile(false);
       return;
     }
@@ -168,8 +169,8 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
         formData.append("logo", profileLogo);
       }
 
-      const res = await fetch("/api/employer/update-profile", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/employer/update-profile`, {
+        method: "POST", credentials: "include",
         body: formData,
       });
 
@@ -240,10 +241,8 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
 
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/jobs/${id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "delete" }),
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/${id}`, {
+        method: "DELETE", credentials: "include",
       });
 
       const data = await res.json();
@@ -278,8 +277,8 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
     }
 
     try {
-      const res = await fetch(`/api/jobs/${extendingJobId}/extend`, {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/${extendingJobId}/extend`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ durationDays: finalDuration }),
       });
@@ -309,8 +308,8 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
     setDeleteAccountConfirm(false);
     setSubmitting(true);
     try {
-      const res = await fetch("/api/employer/delete-account", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/employer/delete-account`, {
+        method: "POST", credentials: "include",
       });
 
       const data = await res.json();
@@ -438,7 +437,7 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
                 Hna Puanzar Delete
               </h3>
               <p style={{ fontSize: "14px", color: "#6b7280", fontWeight: 500, margin: 0, lineHeight: 1.6 }}>
-                <span style={{ color: "#111827", fontWeight: 700 }}>"{deleteConfirmTitle}"</span> hi i delete duh takzet em? Delete a ni ta chuan a lo chuang leh thei lo.
+                <span style={{ color: "#111827", fontWeight: 700 }}>"{deleteConfirmTitle}"</span>hi delete i confirm em? Delete confirm chuan a lak let theih tawh loh.
               </p>
             </div>
             {/* Buttons */}
@@ -569,9 +568,17 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
             </div>
           </div>
 
-          <form action="/api/auth/logout" method="POST">
-            <button
-              type="submit"
+          <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
+                    method: "POST",
+                    credentials: "include",
+                  });
+                } catch {}
+                window.location.href = "/login";
+              }}
               style={{
                 backgroundColor: "#f3f4f6",
                 border: "1px solid #e5e7eb",
@@ -587,7 +594,6 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
             >
               {t("nav.logout")}
             </button>
-          </form>
         </div>
 
         {/* Dashboard Tabs navigation */}
@@ -850,7 +856,7 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
           </div>
         )}
 
-{activeTab === "settings" && (
+        {activeTab === "settings" && (
           <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
             {/* Profile Edit Panel */}
             <div style={{

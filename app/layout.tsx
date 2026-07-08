@@ -7,10 +7,11 @@ import Footer from "@/components/Footer";
 import PWARegistration from "@/components/PWARegistration";
 import { cookies } from "next/headers";
 import { verifyJWT } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getCachedCategories, getCachedDistricts } from "@/lib/queries";
 import { FALLBACK_CATEGORIES, FALLBACK_DISTRICTS } from "@/lib/fallbacks";
 import NextTopLoader from "nextjs-toploader";
+
+export const dynamic = "force-dynamic";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -89,12 +90,16 @@ export default async function RootLayout({
     if (payload && payload.role === "employer") {
       isLoggedIn = true;
       try {
-        const employer = await prisma.employer.findUnique({
-          where: { id: payload.userId },
-          select: { logoUrl: true },
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+        const res = await fetch(`${apiUrl}/api/employer/me`, {
+          headers: { Cookie: `employer_session=${sessionCookie}` },
+          cache: "no-store",
         });
-        if (employer) {
-          logoUrl = employer.logoUrl;
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data?.logoUrl) {
+            logoUrl = json.data.logoUrl;
+          }
         }
       } catch (error) {
         console.error("Layout failed to fetch employer session details:", error);

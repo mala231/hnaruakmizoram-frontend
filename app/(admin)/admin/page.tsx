@@ -62,6 +62,7 @@ interface JobPostItem {
   isFeatured: boolean;
   status: string;
   durationDays: number;
+  expiresAt?: string | null;
   createdAt: string;
   employer: {
     username: string;
@@ -75,7 +76,7 @@ interface JobPostItem {
   };
 }
 
-type TabType = "categories" | "locations" | "tickers" | "ads" | "employers" | "reports" | "about_page" | "jobs" | "approvals";
+type TabType = "categories" | "locations" | "tickers" | "ads" | "employers" | "reports" | "about_page" | "jobs" | "approvals" | "expired";
 
 interface WhyUsItem {
   title_en: string;
@@ -86,6 +87,7 @@ interface WhyUsItem {
 
 export default function AdminDashboard() {
   const router = useRouter();
+  const [lang, setLang] = useState("mz");
   const [activeTab, setActiveTab] = useState<TabType>("categories");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -148,14 +150,14 @@ export default function AdminDashboard() {
     setLoading(true);
     try {
       const [catRes, locRes, tickRes, adsRes, empRes, repRes, aboutRes, jobsRes] = await Promise.all([
-        fetch("/api/admin/categories"),
-        fetch("/api/admin/locations"),
-        fetch("/api/admin/tickers"),
-        fetch("/api/admin/ads"),
-        fetch("/api/admin/employers"),
-        fetch("/api/admin/reports"),
-        fetch("/api/admin/settings?key=page_about"),
-        fetch("/api/admin/jobs"),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/categories`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/locations`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/tickers`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/ads`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/employers`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/reports`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/settings?key=page_about`, { credentials: "include" }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs`, { credentials: "include" }),
       ]);
 
       const catData = await catRes.json();
@@ -177,22 +179,28 @@ export default function AdminDashboard() {
 
       if (aboutData.success && aboutData.data) {
         try {
-          const parsed = JSON.parse(aboutData.data.value);
-          setAboutTitleEn(parsed.title_en || "");
-          setAboutTitleMz(parsed.title_mz || "");
-          setAboutDescEn(parsed.description_en || "");
-          setAboutDescMz(parsed.description_mz || "");
-          setAboutOriginTitleEn(parsed.origin_title_en || "");
-          setAboutOriginTitleMz(parsed.origin_title_mz || "");
-          setAboutOriginDescEn(parsed.origin_desc_en || "");
-          setAboutOriginDescMz(parsed.origin_desc_mz || "");
-          setAboutMissionTitleEn(parsed.mission_title_en || "");
-          setAboutMissionTitleMz(parsed.mission_title_mz || "");
-          setAboutMissionDescEn(parsed.mission_desc_en || "");
-          setAboutMissionDescMz(parsed.mission_desc_mz || "");
-          setAboutWhyTitleEn(parsed.why_us_title_en || "");
-          setAboutWhyTitleMz(parsed.why_us_title_mz || "");
-          setAboutWhyItems(parsed.why_us_items || []);
+          const settingItem = Array.isArray(aboutData.data)
+            ? aboutData.data.find((s: any) => s.key === "page_about")
+            : aboutData.data;
+
+          if (settingItem && settingItem.value) {
+            const parsed = JSON.parse(settingItem.value);
+            setAboutTitleEn(parsed.title_en || "");
+            setAboutTitleMz(parsed.title_mz || "");
+            setAboutDescEn(parsed.description_en || "");
+            setAboutDescMz(parsed.description_mz || "");
+            setAboutOriginTitleEn(parsed.origin_title_en || "");
+            setAboutOriginTitleMz(parsed.origin_title_mz || "");
+            setAboutOriginDescEn(parsed.origin_desc_en || "");
+            setAboutOriginDescMz(parsed.origin_desc_mz || "");
+            setAboutMissionTitleEn(parsed.mission_title_en || "");
+            setAboutMissionTitleMz(parsed.mission_title_mz || "");
+            setAboutMissionDescEn(parsed.mission_desc_en || "");
+            setAboutMissionDescMz(parsed.mission_desc_mz || "");
+            setAboutWhyTitleEn(parsed.why_us_title_en || "");
+            setAboutWhyTitleMz(parsed.why_us_title_mz || "");
+            setAboutWhyItems(parsed.why_us_items || []);
+          }
         } catch (e) {
           console.error("Error parsing page_about setting:", e);
         }
@@ -241,6 +249,12 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const match = document.cookie.match(/lang=([^;]+)/);
+      if (match) {
+        setLang(match[1]);
+      }
+    }
     fetchData();
   }, []);
 
@@ -262,11 +276,13 @@ export default function AdminDashboard() {
     if (!newItemName.trim()) return;
 
     setSubmitting(true);
-    const apiPath = activeTab === "categories" ? "/api/admin/categories" : "/api/admin/locations";
+    const apiPath = activeTab === "categories"
+      ? `${process.env.NEXT_PUBLIC_API_URL}/api/admin/categories`
+      : `${process.env.NEXT_PUBLIC_API_URL}/api/admin/locations`;
 
     try {
       const res = await fetch(apiPath, {
-        method: "POST",
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: newItemName }),
       });
@@ -289,11 +305,13 @@ export default function AdminDashboard() {
     if (!editingName.trim()) return;
 
     setSubmitting(true);
-    const apiPath = activeTab === "categories" ? `/api/admin/categories/${id}` : `/api/admin/locations/${id}`;
+    const apiPath = activeTab === "categories"
+      ? `${process.env.NEXT_PUBLIC_API_URL}/api/admin/categories/${id}`
+      : `${process.env.NEXT_PUBLIC_API_URL}/api/admin/locations/${id}`;
 
     try {
       const res = await fetch(apiPath, {
-        method: "PUT",
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: editingName }),
       });
@@ -316,12 +334,14 @@ export default function AdminDashboard() {
   const handleDeleteCatLoc = (id: number, name: string) => {
     setConfirmDialog({
       title: activeTab === "categories" ? "Category Delete" : "District Delete",
-      message: `Option "${name}" hi i delete duh takzet em?`,
+      message: `Option "${name}" hi i confirm em?`,
       onConfirm: async () => {
         setSubmitting(true);
-        const apiPath = activeTab === "categories" ? `/api/admin/categories/${id}` : `/api/admin/locations/${id}`;
+        const apiPath = activeTab === "categories"
+          ? `${process.env.NEXT_PUBLIC_API_URL}/api/admin/categories/${id}`
+          : `${process.env.NEXT_PUBLIC_API_URL}/api/admin/locations/${id}`;
         try {
-          const res = await fetch(apiPath, { method: "DELETE" });
+          const res = await fetch(apiPath, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
             triggerAlert("success", "Delete hlawhtling a ni.");
@@ -345,8 +365,8 @@ export default function AdminDashboard() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/tickers", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/tickers`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: newTickerText }),
       });
@@ -368,8 +388,8 @@ export default function AdminDashboard() {
   const handleToggleTicker = async (item: TickerItem) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/tickers/${item.id}`, {
-        method: "PUT",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/tickers/${item.id}`, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: !item.isActive }),
       });
@@ -392,8 +412,8 @@ export default function AdminDashboard() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/tickers/${id}`, {
-        method: "PUT",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/tickers/${id}`, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: editingTickerText }),
       });
@@ -416,11 +436,11 @@ export default function AdminDashboard() {
   const handleDeleteTicker = (id: number) => {
     setConfirmDialog({
       title: "Delete Ticker Announcement",
-      message: "Ticker hi i delete duh takzet em?",
+      message: "Ticker delete hi i confirm em?",
       onConfirm: async () => {
         setSubmitting(true);
         try {
-          const res = await fetch(`/api/admin/tickers/${id}`, { method: "DELETE" });
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/tickers/${id}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
             triggerAlert("success", "Ticker delete a ni.");
@@ -449,8 +469,8 @@ export default function AdminDashboard() {
     formData.append("position", newAdPosition);
 
     try {
-      const res = await fetch("/api/admin/ads", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/ads`, {
+        method: "POST", credentials: "include",
         body: formData,
       });
       const data = await res.json();
@@ -477,8 +497,8 @@ export default function AdminDashboard() {
   const handleToggleAd = async (item: AdItem) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/ads/${item.id}`, {
-        method: "PUT",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/ads/${item.id}`, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: !item.isActive }),
       });
@@ -500,11 +520,11 @@ export default function AdminDashboard() {
   const handleDeleteAd = (id: number) => {
     setConfirmDialog({
       title: "Delete Ad Banner",
-      message: "Ad banner hi i delete duh takzet em?",
+      message: "Ad banner hi delete i confirm em?",
       onConfirm: async () => {
         setSubmitting(true);
         try {
-          const res = await fetch(`/api/admin/ads/${id}`, { method: "DELETE" });
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/ads/${id}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
             triggerAlert("success", "Ad delete a ni.");
@@ -526,8 +546,8 @@ export default function AdminDashboard() {
   const handleToggleVerifyEmployer = async (item: EmployerItem) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/employers/${item.id}`, {
-        method: "PUT",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/employers/${item.id}`, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isVerified: !item.isVerified }),
       });
@@ -552,7 +572,7 @@ export default function AdminDashboard() {
       onConfirm: async () => {
         setSubmitting(true);
         try {
-          const res = await fetch(`/api/admin/employers/${id}`, { method: "DELETE" });
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/employers/${id}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
             triggerAlert("success", "Employer suspended (soft-deleted).");
@@ -576,7 +596,7 @@ export default function AdminDashboard() {
       onConfirm: async () => {
         setSubmitting(true);
         try {
-          const res = await fetch(`/api/admin/employers/${id}?permanent=true`, { method: "DELETE" });
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/employers/${id}?permanent=true`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
             triggerAlert("success", `Employer "${name}" account permanent delete a ni tawh.`);
@@ -597,8 +617,8 @@ export default function AdminDashboard() {
   const handleDismissReport = async (id: number) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/reports/${id}`, {
-        method: "PUT",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/reports/${id}`, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "dismissed" }),
       });
@@ -619,11 +639,11 @@ export default function AdminDashboard() {
   const handleDeleteReportedPost = (reportId: number, title: string) => {
     setConfirmDialog({
       title: "Delete Reported Job",
-      message: `Hna rawt "${title}" hi i delete duh takzet em?`,
+      message: `Hna rawt "${title}" hi i delete i confirm em?`,
       onConfirm: async () => {
         setSubmitting(true);
         try {
-          const res = await fetch(`/api/admin/reports/${reportId}`, { method: "DELETE" });
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/reports/${reportId}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
             triggerAlert("success", "Reported job post deleted and resolved.");
@@ -663,8 +683,8 @@ export default function AdminDashboard() {
     };
 
     try {
-      const res = await fetch("/api/admin/settings", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/settings`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           key: "page_about",
@@ -687,8 +707,8 @@ export default function AdminDashboard() {
   const handleToggleFeatureJob = async (jobId: string, currentFeatured: boolean) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/jobs/${jobId}/featured`, {
-        method: "PUT",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${jobId}/featured`, {
+        method: "PUT", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isFeatured: !currentFeatured }),
       });
@@ -708,7 +728,7 @@ export default function AdminDashboard() {
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/admin/logout", { method: "POST" });
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/logout`, { method: "POST", credentials: "include" });
       router.push("/admin/login");
       router.refresh();
     } catch (err) {
@@ -776,12 +796,13 @@ export default function AdminDashboard() {
           {[
             { id: "categories", label: "Category-te" },
             { id: "locations", label: "District-te" },
-            { id: "tickers", label: t("admin.tickers") },
-            { id: "ads", label: t("admin.ads") },
-            { id: "employers", label: t("admin.employers") },
+            { id: "tickers", label: t("admin.tickers", lang) },
+            { id: "ads", label: t("admin.ads", lang) },
+            { id: "employers", label: t("admin.employers", lang) },
             { id: "approvals", label: `Pending Approvals${jobs.filter(j => j.status === "pending").length > 0 ? ` (${jobs.filter(j => j.status === "pending").length})` : ""}` },
             { id: "jobs", label: "Featured Jobs" },
-            { id: "reports", label: t("admin.reports") },
+            { id: "expired", label: `Expired Jobs${jobs.filter(j => j.status === "expired" || (j.expiresAt && new Date(j.expiresAt) <= new Date() && j.status === "live")).length > 0 ? ` (${jobs.filter(j => j.status === "expired" || (j.expiresAt && new Date(j.expiresAt) <= new Date() && j.status === "live")).length})` : ""}` },
+            { id: "reports", label: t("admin.reports", lang) },
             { id: "about_page", label: "About Us Page" },
           ].map((tab) => (
             <button
@@ -901,7 +922,7 @@ export default function AdminDashboard() {
               <>
                 {/* Form */}
                 <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 shadow-md flex flex-col gap-4">
-                  <h3 className="title-md text-primary">{t("admin.add_ticker_btn")}</h3>
+                  <h3 className="title-md text-primary">{t("admin.add_ticker_btn", lang)}</h3>
                   <form onSubmit={handleCreateTicker} className="flex flex-col gap-4">
                     <div>
                       <label className="label-sm text-on-background/80 mb-1.5 block">Ticker Text</label>
@@ -911,7 +932,7 @@ export default function AdminDashboard() {
                         value={newTickerText}
                         onChange={(e) => setNewTickerText(e.target.value)}
                         className="w-full bg-surface-container border border-outline-variant/40 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-primary transition-colors text-on-background"
-                        placeholder={t("admin.ticker_placeholder")}
+                        placeholder={t("admin.ticker_placeholder", lang)}
                         rows={4}
                       />
                     </div>
@@ -993,7 +1014,7 @@ export default function AdminDashboard() {
               <>
                 {/* Form */}
                 <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 shadow-md flex flex-col gap-4">
-                  <h3 className="title-md text-primary">{t("admin.add_ad_btn")}</h3>
+                  <h3 className="title-md text-primary">{t("admin.add_ad_btn", lang)}</h3>
                   <form onSubmit={handleCreateAd} className="flex flex-col gap-4">
                     <div>
                       <label className="label-sm text-on-background/80 mb-1.5 block">Ad Banner Image File</label>
@@ -1022,7 +1043,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <div>
-                      <label className="label-sm text-on-background/80 mb-1.5 block">{t("admin.position_label")}</label>
+                      <label className="label-sm text-on-background/80 mb-1.5 block">{t("admin.position_label", lang)}</label>
                       <select
                         value={newAdPosition}
                         disabled={submitting}
@@ -1322,7 +1343,7 @@ export default function AdminDashboard() {
                                 onConfirm: async () => {
                                   setSubmitting(true);
                                   try {
-                                    const res = await fetch(`/api/admin/jobs/${job.id}/reject`, { method: "POST" });
+                                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${job.id}/reject`, { method: "POST", credentials: "include" });
                                     const data = await res.json();
                                     if (data.success) {
                                       triggerAlert("success", "Job post a reject a ni ta.");
@@ -1351,7 +1372,7 @@ export default function AdminDashboard() {
                                 onConfirm: async () => {
                                   setSubmitting(true);
                                   try {
-                                    const res = await fetch(`/api/admin/jobs/${job.id}/approve`, { method: "POST" });
+                                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${job.id}/approve`, { method: "POST", credentials: "include" });
                                     const data = await res.json();
                                     if (data.success) {
                                       triggerAlert("success", "Job post a approve a ni ta! Live a ni e.");
@@ -1474,6 +1495,128 @@ export default function AdminDashboard() {
                                     title={disableFeature ? "Featured jobs are at maximum (10). Unfeature another job first." : ""}
                                   >
                                     {isFeatured ? "⭐ Featured" : "☆ Feature"}
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "expired" && (
+              <div className="lg:col-span-3 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 shadow-md flex flex-col gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-outline-variant/20 pb-4">
+                  <div>
+                    <h3 className="title-md text-primary">Expired Job Openings</h3>
+                    <p className="text-xs text-on-surface-variant font-sans">View and permanently remove listing posts that have passed their active duration time limit.</p>
+                  </div>
+                  <div className="bg-error/5 text-error border border-error/20 rounded-xl px-4 py-2 text-xs font-bold font-mono">
+                    Total Expired: {jobs.filter(j => j.status === "expired" || (j.expiresAt && new Date(j.expiresAt) <= new Date() && j.status === "live")).length}
+                  </div>
+                </div>
+
+                {/* Search / filter box */}
+                <div className="w-full max-w-md">
+                  <input
+                    type="text"
+                    value={jobSearch}
+                    onChange={(e) => setJobSearch(e.target.value)}
+                    placeholder="Search by job title or employer..."
+                    className="w-full bg-surface-container border border-outline-variant/40 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-primary text-on-background"
+                  />
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm font-medium border-collapse">
+                    <thead>
+                      <tr className="border-b border-outline-variant/20 text-on-surface-variant font-bold text-xs uppercase tracking-wider">
+                        <th className="py-3 px-4">Hna Hming / Employer</th>
+                        <th className="py-3 px-4">Category</th>
+                        <th className="py-3 px-4">District</th>
+                        <th className="py-3 px-4">Expired Date</th>
+                        <th className="py-3 px-4 text-center">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {jobs.filter(j => j.status === "expired" || (j.expiresAt && new Date(j.expiresAt) <= new Date() && j.status === "live")).length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-on-surface-variant text-sm font-semibold">
+                            Hna ruak tar expired a la awm lo.
+                          </td>
+                        </tr>
+                      ) : (
+                        jobs
+                          .filter(j => j.status === "expired" || (j.expiresAt && new Date(j.expiresAt) <= new Date() && j.status === "live"))
+                          .filter(
+                            (job) =>
+                              job.title.toLowerCase().includes(jobSearch.toLowerCase()) ||
+                              job.employer.username.toLowerCase().includes(jobSearch.toLowerCase())
+                          )
+                          .map((job) => {
+                            const expiredDate = job.expiresAt ? new Date(job.expiresAt) : null;
+
+                            return (
+                              <tr key={job.id} className="border-b border-outline-variant/10 hover:bg-surface-container-low transition-colors">
+                                <td className="py-4 px-4">
+                                  <div>
+                                    <Link href={`/jobs/${job.id}`} target="_blank" className="font-bold text-primary hover:underline text-sm leading-snug">
+                                      {job.title}
+                                    </Link>
+                                    <div className="text-[10px] text-on-surface-variant font-semibold mt-0.5">
+                                      Employer: {job.employer.username}
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="py-4 px-4 text-xs font-semibold text-on-surface-variant">
+                                  {job.category.name}
+                                </td>
+                                <td className="py-4 px-4 text-xs font-semibold text-on-surface-variant">
+                                  {job.location.name}
+                                </td>
+                                <td className="py-4 px-4 text-xs font-semibold text-on-surface-variant">
+                                  {expiredDate ? expiredDate.toLocaleDateString() : "Unknown"}
+                                </td>
+                                <td className="py-4 px-4 text-center">
+                                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase bg-error-container text-on-error-container">
+                                    Expired
+                                  </span>
+                                </td>
+                                <td className="py-4 px-4 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDialog({
+                                      title: "Delete Expired Job",
+                                      message: `"${job.title}" hi delete i duh takzet em? Algolia index atang pawhin nuaibo a ni ang.`,
+                                      onConfirm: async () => {
+                                        setSubmitting(true);
+                                        try {
+                                          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${job.id}`, {
+                                            method: "DELETE",
+                                            credentials: "include"
+                                          });
+                                          const data = await res.json();
+                                          if (data.success) {
+                                            triggerAlert("success", "Hna puanzar delete hlawhtling a ni ta.");
+                                            fetchData();
+                                          } else {
+                                            triggerAlert("error", data.error || "Delete a hlawhchham.");
+                                          }
+                                        } catch {
+                                          triggerAlert("error", "Server error.");
+                                        } finally {
+                                          setSubmitting(false);
+                                        }
+                                      }
+                                    })}
+                                    disabled={submitting}
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border bg-error-container text-on-error-container hover:bg-error-container/80 border-outline-variant/10 cursor-pointer"
+                                  >
+                                    ✕ Remove
                                   </button>
                                 </td>
                               </tr>
@@ -1789,7 +1932,7 @@ export default function AdminDashboard() {
                 }}
                 className="bg-error hover:bg-error/90 text-white font-bold text-xs px-5 py-2.5 rounded-full transition-colors cursor-pointer border-none"
               >
-                Tihpuitling (Confirm)
+                Confirm
               </button>
             </div>
           </div>

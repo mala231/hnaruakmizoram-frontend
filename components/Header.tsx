@@ -130,7 +130,7 @@ function HeaderContent({
 
   const setLangCookie = (newLang: string) => {
     if (newLang === lang) return;
-    document.cookie = `lang=${newLang}; path=/; max-age=31536000`;
+    document.cookie = `lang=${newLang}; path=/; max-age=31536000; SameSite=Lax`;
     window.location.reload();
   };
 
@@ -497,7 +497,7 @@ function HeaderSearchForm({
     setIsFetchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/suggestions?q=${encodeURIComponent(query)}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/suggestions?q=${encodeURIComponent(query)}`);
         const data = await res.json();
         setSuggestions(data.suggestions || []);
         setShowSuggestions(data.suggestions?.length > 0);

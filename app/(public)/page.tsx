@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense, Fragment } from "react";
 import { cookies } from "next/headers";
-import { prisma } from "@/lib/prisma";
 import { getCachedCategories, getCachedDistricts, getCachedAdvertisements } from "@/lib/queries";
 import { FALLBACK_CATEGORIES, FALLBACK_DISTRICTS } from "@/lib/fallbacks";
 import { t } from "@/lib/i18n";
@@ -100,47 +99,37 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const heroAd = advertisements.find((ad) => ad.position === "hero") ?? null;
   const sidebarAds = advertisements.filter((ad) => ad.position !== "hero");
 
-  let orderByClause: any = { createdAt: "desc" };
-  if (sortBy === "name") {
-    orderByClause = { title: "asc" };
-  } else if (sortBy === "deadline") {
-    orderByClause = { deadline: "asc" };
-  }
+  let orderByClause = sortBy === "name" ? "name" : sortBy === "deadline" ? "deadline" : "desc";
 
-  // 2. Fetch manually featured jobs (limit to 10)
+  // 2. Fetch featured jobs and total live jobs count from backend API
   let jobs: any[] = [];
-  try {
-    jobs = await prisma.jobPost.findMany({
-      where: {
-        status: "live",
-        isFeatured: true,
-        employer: { isDeleted: false },
-      },
-      include: { employer: true, category: true, location: true },
-      orderBy: orderByClause,
-      take: 10,
-    });
-  } catch (error) {
-    console.error("Homepage failed to query featured jobs:", error);
-  }
-
-  // Count the total live jobs to determine if "View all" button is needed
   let totalLiveJobsCount = 0;
   let totalEmployersCount = 0;
   try {
-    [totalLiveJobsCount, totalEmployersCount] = await Promise.all([
-      prisma.jobPost.count({
-        where: {
-          status: "live",
-          employer: { isDeleted: false },
-        },
-      }),
-      prisma.employer.count({
-        where: { isDeleted: false },
-      }),
-    ]);
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+    // Fetch featured jobs for display (up to 10)
+    const featuredParams = new URLSearchParams({ featured: "true", take: "10" });
+    if (sortBy) featuredParams.set("sortBy", sortBy);
+    const featuredRes = await fetch(`${apiUrl}/api/jobs?${featuredParams.toString()}`, { cache: "no-store" });
+    if (featuredRes.ok) {
+      const featuredJson = await featuredRes.json();
+      if (featuredJson.success) {
+        jobs = featuredJson.data ?? [];
+        totalEmployersCount = featuredJson.totalEmployersCount ?? 0;
+      }
+    }
+
+    // Fetch total count of ALL live jobs (not just featured) so "View all jobs" button appears correctly
+    const countRes = await fetch(`${apiUrl}/api/jobs?take=1`, { cache: "no-store" });
+    if (countRes.ok) {
+      const countJson = await countRes.json();
+      if (countJson.success) {
+        totalLiveJobsCount = countJson.totalCount ?? 0;
+      }
+    }
   } catch (error) {
-    console.error("Homepage failed to count live jobs or employers:", error);
+    console.error("Homepage failed to query featured jobs:", error);
   }
 
   // Placeholder site visit count — replace with real analytics when deploying to production

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { t } from "@/lib/i18n";
@@ -27,7 +27,7 @@ export default function ContactForm({ lang }: ContactFormProps) {
 
   const fetchCaptcha = async () => {
     try {
-      const res = await fetch("/api/contact");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`);
       if (res.ok) {
         const data = await res.json();
         setCaptchaText(data.text);
@@ -61,8 +61,8 @@ export default function ContactForm({ lang }: ContactFormProps) {
     }
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, message, lang, captchaToken, captchaAnswer }),
       });
@@ -102,8 +102,8 @@ export default function ContactForm({ lang }: ContactFormProps) {
     setSuccess(false);
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: pendingToken, otp: otp.trim(), lang }),
       });

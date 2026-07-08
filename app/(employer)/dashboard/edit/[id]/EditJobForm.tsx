@@ -67,7 +67,7 @@ export default function EditJobForm({ job, categories, locations }: EditJobFormP
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch("/api/upload", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/upload`, {
         method: "POST",
         body: formData,
       });
@@ -103,8 +103,9 @@ export default function EditJobForm({ job, categories, locations }: EditJobFormP
     setSubmitting(true);
 
     try {
-      const res = await fetch(`/api/jobs/${job.id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/${job.id}`, {
         method: "PUT",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,

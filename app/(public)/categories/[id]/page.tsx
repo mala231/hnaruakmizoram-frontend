@@ -2,8 +2,8 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { getCachedCategories, getCachedDistricts, getCachedAdvertisements } from "@/lib/queries";
+
 import { FALLBACK_CATEGORIES, FALLBACK_DISTRICTS } from "@/lib/fallbacks";
 import { t } from "@/lib/i18n";
 import FallbackJobList from "@/components/FallbackJobList";
@@ -93,14 +93,20 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     orderByClause = { deadline: "asc" };
   }
 
-  // 3. Fetch filtered listings
+  // 3. Fetch filtered listings from the backend API
   let jobs: any[] = [];
   try {
-    jobs = await prisma.jobPost.findMany({
-      where: whereClause,
-      include: { employer: true, category: true, location: true },
-      orderBy: orderByClause,
-    });
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    const params = new URLSearchParams();
+    if (!isAllCategories && whereClause.categoryId) params.set("categoryId", String(whereClause.categoryId));
+    if (whereClause.locationId) params.set("locationId", String(whereClause.locationId));
+    if (query && query.trim()) params.set("query", query.trim());
+    if (sortBy) params.set("sortBy", sortBy);
+    const res = await fetch(`${apiUrl}/api/jobs?${params.toString()}`, { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success) jobs = json.data ?? [];
+    }
   } catch (error) {
     console.error("Categories page failed to query jobs:", error);
   }

@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { cache } from "react";
 import { headers, cookies } from "next/headers";
-import { prisma } from "@/lib/prisma";
 import { t } from "@/lib/i18n";
 import ReportTrigger from "@/components/ReportTrigger";
 
@@ -16,19 +15,21 @@ interface JobDetailPageProps {
   }>;
 }
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
 /**
- * Cached DB fetch shared by generateMetadata and the page component.
- * React cache() ensures only one DB query per request regardless of how
+ * Cached API fetch shared by generateMetadata and the page component.
+ * React cache() ensures only one request per render regardless of how
  * many callers invoke this function.
  */
 const getJobById = cache(async (id: string) => {
   try {
-    return await prisma.jobPost.findUnique({
-      where: { id },
-      include: { employer: true, category: true, location: true },
-    });
+    const res = await fetch(`${API_URL}/api/jobs/${id}`, { next: { revalidate: 120 } });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json.success ? json.data : null;
   } catch (error) {
-    console.error(`Failed to fetch job with ID ${id} from database:`, error);
+    console.error(`Failed to fetch job with ID ${id} from API:`, error);
     return null;
   }
 });

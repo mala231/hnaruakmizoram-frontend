@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { getCachedCategories, getCachedDistricts } from "@/lib/queries";
 import { verifyJWT } from "@/lib/auth";
 import EditJobForm from "./EditJobForm";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface EditJobPageProps {
   params: Promise<{
@@ -26,10 +27,17 @@ export default async function EditJobPage({ params }: EditJobPageProps) {
     redirect("/login");
   }
 
-  // 2. Fetch Job Details & Check Ownership
-  const job = await prisma.jobPost.findUnique({
-    where: { id },
-  });
+  // 2. Fetch Job Details from backend API & Check Ownership
+  let job: any = null;
+  try {
+    const res = await fetch(`${API_URL}/api/jobs/${id}`, { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success) job = json.data;
+    }
+  } catch (err) {
+    console.error("Edit job page failed to fetch job:", err);
+  }
 
   if (!job) {
     redirect("/dashboard");

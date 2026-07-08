@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { t } from "@/lib/i18n";
-import { prisma } from "@/lib/prisma";
 import { verifyJWT } from "@/lib/auth";
 
 export default async function AboutPage() {
@@ -23,11 +22,16 @@ export default async function AboutPage() {
 
   let dbContent: any = null;
   try {
-    const setting = await prisma.setting.findUnique({
-      where: { key: "page_about" }
-    });
-    if (setting) {
-      dbContent = JSON.parse(setting.value);
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    const res = await fetch(`${apiUrl}/api/admin/settings`, { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        const setting = json.data.find((s: any) => s.key === "page_about");
+        if (setting) {
+          dbContent = JSON.parse(setting.value);
+        }
+      }
     }
   } catch (e) {
     console.error("Error fetching page_about setting:", e);

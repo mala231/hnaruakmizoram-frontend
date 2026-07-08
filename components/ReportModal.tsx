@@ -10,7 +10,7 @@ interface ReportModalProps {
   lang?: string;
 }
 
-export default function ReportModal({ jobId, isOpen, onClose, lang }: ReportModalProps) {
+export default function ReportModal({ jobId, isOpen, onClose, lang = "mz" }: ReportModalProps) {
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -42,8 +42,8 @@ export default function ReportModal({ jobId, isOpen, onClose, lang }: ReportModa
     setError("");
 
     try {
-      const res = await fetch(`/api/jobs/${jobId}/report`, {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/${jobId}/report`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason, details }),
       });

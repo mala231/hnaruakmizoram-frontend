@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -81,8 +81,8 @@ export default function PostJobForm({ lang }: PostJobFormProps) {
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch("/api/upload", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/upload`, {
+        method: "POST", credentials: "include",
         body: formData,
       });
 
@@ -113,8 +113,8 @@ export default function PostJobForm({ lang }: PostJobFormProps) {
     const fetchOptions = async () => {
       try {
         const [catRes, locRes] = await Promise.all([
-          fetch("/api/admin/categories"),
-          fetch("/api/admin/locations"),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/categories`),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/locations`),
         ]);
         const catData = await catRes.json();
         const locData = await locRes.json();
@@ -171,8 +171,8 @@ export default function PostJobForm({ lang }: PostJobFormProps) {
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/jobs/create", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/create`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,

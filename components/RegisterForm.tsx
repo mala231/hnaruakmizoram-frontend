@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -160,8 +160,8 @@ export default function RegisterForm({ lang }: RegisterFormProps) {
         formData.append("logo", logoToSend);
       }
 
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+        method: "POST", credentials: "include",
         body: formData,
       });
 
@@ -209,8 +209,8 @@ export default function RegisterForm({ lang }: RegisterFormProps) {
     setError("");
 
     try {
-      const res = await fetch("/api/auth/register/verify", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register/verify`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ otp, token: pendingToken }),
       });
@@ -240,8 +240,8 @@ export default function RegisterForm({ lang }: RegisterFormProps) {
     setResendSuccess(false);
 
     try {
-      const res = await fetch("/api/auth/register/resend", {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register/resend`, {
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: pendingToken }),
       });
