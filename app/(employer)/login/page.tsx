@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 import LoginForm from "@/components/LoginForm";
 
 export default async function LoginPage() {
@@ -7,7 +8,11 @@ export default async function LoginPage() {
 
   return (
     <div className="flex-grow flex items-center justify-center py-16 px-container-margin-mobile">
-      <LoginForm lang={lang} />
+      <Suspense fallback={
+        <div className="text-center py-8 font-semibold text-slate-500">Loading luhna...</div>
+      }>
+        <LoginForm lang={lang} />
+      </Suspense>
     </div>
   );
 }

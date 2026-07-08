@@ -1,7 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 interface LoginFormProps {
@@ -16,6 +16,8 @@ export default function LoginForm({ lang }: LoginFormProps) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams?.get("redirect") || "/dashboard";
 
   // Forgot password states
   const [email, setEmail] = useState("");
@@ -38,7 +40,7 @@ export default function LoginForm({ lang }: LoginFormProps) {
       const data = await res.json();
 
       if (data.success) {
-        router.push("/dashboard");
+        router.push(redirectTo);
         router.refresh();
       } else {
         setError(
