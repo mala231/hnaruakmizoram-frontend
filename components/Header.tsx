@@ -211,7 +211,7 @@ function HeaderContent({
               <button
                 type="button"
                 onClick={() => setIsCategoryOpen(!isCategoryOpen)}
-                className={`relative flex items-center justify-center h-[34px] px-3 rounded-md border text-[14px] font-bold transition-all w-full cursor-pointer focus:outline-none ${(categoryId && categoryId !== "11")
+                className={`relative flex items-center justify-center h-[34px] px-3 rounded-md border text-[14px] font-bold transition-all w-full cursor-pointer focus:outline-none ${(categoryId && categoryId !== "all")
                   ? "bg-primary/10 border-primary/70 text-blue-700 hover:bg-primary/15"
                   : "bg-white border-slate-300 text-slate-700 hover:border-primary/30 hover:bg-slate-50"
                   }`}
@@ -250,7 +250,6 @@ function HeaderContent({
                     {lang === "mz" ? "Hna Zawng Zawng" : "All Categories"}
                   </button>
                   {categories
-                    .filter((cat) => cat.id !== 11)
                     .map((cat) => (
                       <button
                         key={cat.id}
@@ -937,7 +936,7 @@ function CategoryNavStrip({
               type="button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               aria-label="Filter by category"
-              className={`appearance-none h-[25px] sm:h-8 pl-2.5 pr-7 text-[10px] sm:text-[11px] font-bold rounded-lg border cursor-pointer focus:outline-none transition-all w-full min-w-0 truncate text-left flex items-center justify-between ${isDropdownOpen || (categoryId && categoryId !== "11")
+              className={`appearance-none h-[25px] sm:h-8 pl-2.5 pr-7 text-[10px] sm:text-[11px] font-bold rounded-lg border cursor-pointer focus:outline-none transition-all w-full min-w-0 truncate text-left flex items-center justify-between ${isDropdownOpen || (categoryId && categoryId !== "all")
                 ? "bg-primary/10 border-primary/30 text-blue-700 focus:ring-2 focus:ring-primary/20 hover:bg-primary/15"
                 : "bg-white border-slate-200 text-slate-700 hover:border-primary/30 hover:bg-slate-50"
                 }`}
@@ -969,7 +968,6 @@ function CategoryNavStrip({
                   {lang === "mz" ? "Hna Zawng Zawng" : "All Categories"}
                 </button>
                 {categories
-                  .filter((cat) => cat.id !== 11)
                   .map((cat) => (
                     <button
                       key={cat.id}

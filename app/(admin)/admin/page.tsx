@@ -637,12 +637,21 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteReportedPost = (reportId: number, title: string) => {
+    // Find the report item to get jobPostId
+    const reportItem = reports.find((r) => r.id === reportId);
     setConfirmDialog({
       title: "Delete Reported Job",
       message: `Hna rawt "${title}" hi i delete i confirm em?`,
       onConfirm: async () => {
         setSubmitting(true);
         try {
+          // Step 1: Delete the actual job post if we have its ID
+          if (reportItem?.jobPostId) {
+            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${reportItem.jobPostId}`, {
+              method: "DELETE", credentials: "include"
+            });
+          }
+          // Step 2: Delete the report record
           const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/reports/${reportId}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
@@ -658,6 +667,7 @@ export default function AdminDashboard() {
         }
       }
     });
+
   };
 
   const handleSaveAboutPage = async (e: React.FormEvent) => {

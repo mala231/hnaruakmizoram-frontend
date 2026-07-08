@@ -82,7 +82,6 @@ export default function Footer({ lang }: FooterProps) {
             <nav className="flex flex-col gap-3">
               {[
                 { href: "/terms", label: t("nav.terms", lang) },
-                { href: "/refund", label: t("nav.refund", lang) },
               ].map((link) => (
                 <Link
                   key={link.href}
