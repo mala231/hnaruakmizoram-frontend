@@ -23,7 +23,7 @@ export default async function AboutPage() {
   let dbContent: any = null;
   try {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-    const res = await fetch(`${apiUrl}/api/admin/settings`, { cache: "no-store" });
+    const res = await fetch(`${apiUrl}/api/settings`, { cache: "no-store" });
     if (res.ok) {
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
