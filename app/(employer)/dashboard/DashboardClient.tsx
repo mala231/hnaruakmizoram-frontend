@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { t as translate } from "@/lib/i18n";
@@ -18,15 +18,6 @@ interface JobPost {
   location: { name: string };
 }
 
-interface Payment {
-  id: string;
-  razorpayOrderId: string;
-  razorpayPaymentId: string | null;
-  amount: number;
-  durationDays: number;
-  createdAt: string;
-  jobPost: { title: string };
-}
 
 interface Employer {
   username: string;
@@ -40,11 +31,11 @@ interface Employer {
 interface DashboardClientProps {
   employer: Employer;
   jobs: JobPost[];
-  payments: Payment[];
   lang: string;
 }
 
-export default function DashboardClient({ employer, jobs, payments, lang }: DashboardClientProps) {
+export default function DashboardClient({ employer, jobs, lang }: DashboardClientProps) {
+
   const router = useRouter();
   const t = (key: string) => translate(key, lang);
   const [activeTab, setActiveTab] = useState<"listings" | "settings">("listings");
@@ -188,17 +179,6 @@ export default function DashboardClient({ employer, jobs, payments, lang }: Dash
     }
   };
 
-
-  // Dynamically load Razorpay script
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
 
   const triggerAlert = (type: "success" | "error", message: string) => {
     if (type === "success") {

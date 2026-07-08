@@ -39,7 +39,8 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const { employer, jobs, payments } = dashboardData;
+  const { employer, jobs } = dashboardData;
+
 
   return (
     <DashboardClient
@@ -63,15 +64,6 @@ export default async function DashboardPage() {
         createdAt: j.createdAt,
         category: { name: j.category.name },
         location: { name: j.location.name },
-      }))}
-      payments={payments.map((p: any) => ({
-        id: p.id,
-        razorpayOrderId: p.razorpayOrderId,
-        razorpayPaymentId: p.razorpayPaymentId,
-        amount: Number(p.amount),
-        durationDays: p.durationDays,
-        createdAt: p.createdAt,
-        jobPost: { title: p.jobPost?.title || "Deleted Listing" },
       }))}
     />
   );

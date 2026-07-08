@@ -91,8 +91,8 @@ export default async function AboutPage() {
       desc_en: t("about.why_us_1", "en")
     },
     {
-      title_mz: "Self-Serve Payment",
-      title_en: "Self-Serve Payment",
+      title_mz: "Hna Ruak Free",
+      title_en: "Free Job Posting",
       desc_mz: t("about.why_us_2", "mz"),
       desc_en: t("about.why_us_2", "en")
     },

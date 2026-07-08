@@ -228,10 +228,10 @@ export default function AdminDashboard() {
             desc_mz: "Mizo leh English a duhtlan theih avangin hman a awlsam."
           },
           {
-            title_en: "Self-Serve Payment",
-            title_mz: "Self-Serve Payment",
-            desc_en: "Post jobs in minutes via Razorpay integration.",
-            desc_mz: "Razorpay hmanga awlsam leh rang taka hna ruak tarhna man pekna."
+            title_en: "Free Job Posting",
+            title_mz: "Hna Ruak Free",
+            desc_en: "Post jobs for free — no payment or account required for job seekers.",
+            desc_mz: "Hna ruak hi a thlawnin free a ni — hna zawngten man pek ngai lo."
           },
           {
             title_en: "Simple & Direct",
