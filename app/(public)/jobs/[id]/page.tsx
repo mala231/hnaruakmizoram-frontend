@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
       type: "website",
       images: [
         {
-          url: job.employer.logoUrl || "/icon-512.png",
+          url: job.employer.logoUrl || "/og-image.png",
           alt: `${job.employer.username} Logo`,
         },
       ],
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
       card: "summary_large_image",
       title,
       description,
-      images: [job.employer.logoUrl || "/icon-512.png"],
+      images: [job.employer.logoUrl || "/og-image.png"],
     },
   };
 }

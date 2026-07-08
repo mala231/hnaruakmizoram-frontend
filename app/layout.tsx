@@ -39,9 +39,9 @@ export const metadata: Metadata = {
     siteName: "Hnaruak Mizoram",
     images: [
       {
-        url: "/icon-512.png",
-        width: 512,
-        height: 512,
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
         alt: "Hnaruak Mizoram Logo",
       },
     ],
@@ -49,10 +49,10 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Hnaruak Mizoram",
     description: "The most affordable and easiest way to search and post jobs in Mizoram.",
-    images: ["/icon-512.png"],
+    images: ["/og-image.png"],
   },
 };
 
