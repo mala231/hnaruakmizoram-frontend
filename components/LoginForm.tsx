@@ -45,9 +45,9 @@ export default function LoginForm({ lang }: LoginFormProps) {
       } else {
         setError(
           data.error ||
-            (lang === "mz"
-              ? "Luhna a hlawhchham rih."
-              : "Login failed.")
+          (lang === "mz"
+            ? "Login Failed."
+            : "Login failed.")
         );
       }
     } catch {
@@ -82,9 +82,9 @@ export default function LoginForm({ lang }: LoginFormProps) {
       } else {
         setError(
           data.error ||
-            (lang === "mz"
-              ? "OTP thawn a hlawhchham."
-              : "Failed to send OTP.")
+          (lang === "mz"
+            ? "OTP thawn a hlawhchham."
+            : "Failed to send OTP.")
         );
       }
     } catch {
@@ -128,9 +128,9 @@ export default function LoginForm({ lang }: LoginFormProps) {
       } else {
         setError(
           data.error ||
-            (lang === "mz"
-              ? "Password thlakna a hlawhchham."
-              : "Password reset failed.")
+          (lang === "mz"
+            ? "Password thlakna a hlawhchham."
+            : "Password reset failed.")
         );
       }
     } catch {
@@ -205,18 +205,18 @@ export default function LoginForm({ lang }: LoginFormProps) {
             )}
           </div>
           <h1 style={{ fontSize: "26px", fontWeight: 800, color: "#1c7dfa", margin: "0 0 6px", letterSpacing: "-0.02em" }}>
-            {mode === "login" 
+            {mode === "login"
               ? (lang === "mz" ? "Hna Petu Luhna" : "Employer Login")
               : mode === "forgot"
-              ? (lang === "mz" ? "Password Theihnghilh" : "Forgot Password")
-              : (lang === "mz" ? "Password Reset" : "Reset Password")}
+                ? (lang === "mz" ? "Password Theihnghilh" : "Forgot Password")
+                : (lang === "mz" ? "Password Reset" : "Reset Password")}
           </h1>
           <p style={{ fontSize: "13px", color: "#6b7280", margin: 0, fontWeight: 500, lineHeight: 1.4 }}>
             {mode === "login"
               ? (lang === "mz" ? "Hnaruak Mizoram-ah lo lut rawh" : "Log in to Hnaruak Mizoram")
               : mode === "forgot"
-              ? (lang === "mz" ? "I registered email ziak rawh le" : "Enter your registered email address")
-              : (lang === "mz" ? `OTP code hi email (${email}) ah thawn a ni e.` : `OTP code has been sent to ${email}.`)}
+                ? (lang === "mz" ? "I registered email ziak rawh le" : "Enter your registered email address")
+                : (lang === "mz" ? `OTP code hi email (${email}) ah thawn a ni e.` : `OTP code has been sent to ${email}.`)}
           </p>
         </div>
 

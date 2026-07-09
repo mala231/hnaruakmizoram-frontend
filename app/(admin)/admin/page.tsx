@@ -636,6 +636,32 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDeleteDismissedReport = (id: number) => {
+    setConfirmDialog({
+      title: "Delete Dismissed Report",
+      message: "He report record hi i delete i confirm em? Action hi a chhunzawm thei lo.",
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/reports/${id}`, {
+            method: "DELETE", credentials: "include",
+          });
+          const data = await res.json();
+          if (data.success) {
+            triggerAlert("success", "Dismissed report record a delete tawh.");
+            fetchData();
+          } else {
+            triggerAlert("error", data.error || "Delete a hlawhchham.");
+          }
+        } catch (err) {
+          triggerAlert("error", "Server biak pawh a harsat.");
+        } finally {
+          setSubmitting(false);
+        }
+      }
+    });
+  };
+
   const handleDeleteReportedPost = (reportId: number, title: string) => {
     // Find the report item to get jobPostId
     const reportItem = reports.find((r) => r.id === reportId);
@@ -1276,6 +1302,15 @@ export default function AdminDashboard() {
                                       </button>
                                     )}
                                   </>
+                                )}
+                                {item.status === "dismissed" && (
+                                  <button
+                                    onClick={() => handleDeleteDismissedReport(item.id)}
+                                    disabled={submitting}
+                                    className="text-error hover:underline cursor-pointer"
+                                  >
+                                    Delete Report
+                                  </button>
                                 )}
                               </div>
                             </td>
