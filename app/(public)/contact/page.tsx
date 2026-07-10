@@ -4,7 +4,7 @@ import ContactForm from "@/components/ContactForm";
 
 export default async function ContactPage() {
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   return (
     <div style={{ background: "#ffffff", minHeight: "100vh", fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}>

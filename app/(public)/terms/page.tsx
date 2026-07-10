@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 
 export default async function TermsPage() {
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   const jobSeekerSections = [
     {

@@ -147,14 +147,7 @@ export default function Footer({ lang }: FooterProps) {
               </a>
             </div>
           </div>
-          <div className="flex items-center gap-6">
-            <Link 
-              href="/admin/login" 
-              className="text-xs text-slate-400 hover:text-blue-600 transition-colors font-semibold"
-            >
-              {t("nav.admin_login", lang)}
-            </Link>
-          </div>
+
         </div>
       </div>
     </footer>

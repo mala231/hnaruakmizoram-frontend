@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 
 export default async function PrivacyPage() {
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   const sections = [
     {

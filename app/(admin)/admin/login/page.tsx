@@ -31,10 +31,10 @@ export default function AdminLoginPage() {
         router.push("/admin");
         router.refresh();
       } else {
-        setError(data.error || "Luhna a hlawhchham rih.");
+        setError(data.error || "Login failed. Please check your credentials.");
       }
     } catch {
-      setError("Server biak pawh a harsat rih e.");
+      setError("Could not connect to the server. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
                 letterSpacing: "-0.02em",
               }}
             >
-              Admin Luhna
+              Admin Login
             </h1>
             <p style={{ fontSize: "13px", color: "#6b7280", margin: 0, fontWeight: "500" }}>
               Hnaruak Mizoram Dashboard
@@ -290,7 +290,7 @@ export default function AdminLoginPage() {
                 </>
               ) : (
                 <>
-                  Lo lut rawh
+                  Sign In
                   <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>

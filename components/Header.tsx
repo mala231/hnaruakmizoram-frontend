@@ -103,10 +103,16 @@ function HeaderContent({
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
 
+  const [isLangOpen, setIsLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(e.target as Node)) {
         setIsCategoryOpen(false);
+      }
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setIsLangOpen(false);
       }
     };
     document.addEventListener("mousedown", handler);
@@ -272,20 +278,48 @@ function HeaderContent({
 
         {/* Desktop CTA + Language Toggle */}
         <div className="hidden lg:flex items-center gap-3 shrink-0 ml-auto">
-          {/* Language Toggle Dropdown */}
-          <div className="relative flex items-center bg-blue-50 border border-blue-200/60 rounded-full px-2 py-1 text-[11px] font-bold text-slate-600 gap-1 hover:border-primary/50 transition-colors">
-            <span className="text-xs">🌐</span>
-            <span className="pr-3 select-none">{lang === "mz" ? "Mz" : "En"}</span>
-            <span className="absolute right-2 pointer-events-none text-[8px] text-slate-400">▼</span>
-            <select
-              value={lang}
-              onChange={(e) => setLangCookie(e.target.value)}
-              aria-label="Select language"
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          {/* Language Dropdown */}
+          <div ref={langRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsLangOpen(!isLangOpen)}
+              className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 hover:bg-slate-100 hover:border-primary/40 transition-all text-slate-700 font-bold text-[13px] px-3 py-1.5 rounded-xl cursor-pointer focus:outline-none"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569' stroke-width='3'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E")`,
+                backgroundPosition: "right 8px center",
+                backgroundSize: "8px",
+                backgroundRepeat: "no-repeat",
+                paddingRight: "24px",
+              }}
             >
-              <option value="mz">Mizo</option>
-              <option value="en">English</option>
-            </select>
+              <span className="text-sm">🌐</span>
+              <span>{lang === "mz" ? "Mizo" : "English"}</span>
+            </button>
+
+            {isLangOpen && (
+              <div className="absolute top-full right-0 mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1 flex flex-col animate-scaleIn">
+                <button
+                  type="button"
+                  onClick={() => { setLangCookie("en"); setIsLangOpen(false); }}
+                  className={`w-full text-left px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer hover:bg-slate-50 flex items-center gap-2 ${
+                    lang === "en" ? "text-primary bg-primary/5 font-bold" : "text-slate-700"
+                  }`}
+                >
+                  {lang === "en" && <span className="text-primary text-xs">✓</span>}
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setLangCookie("mz"); setIsLangOpen(false); }}
+                  className={`w-full text-left px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer hover:bg-slate-50 flex items-center gap-2 ${
+                    lang === "mz" ? "text-primary bg-primary/5 font-bold" : "text-slate-700"
+                  }`}
+                >
+                  {lang === "mz" && <span className="text-primary text-xs">✓</span>}
+                  Mizo
+                </button>
+              </div>
+            )}
           </div>
 
           {isLoggedIn ? (
@@ -356,18 +390,29 @@ function HeaderContent({
             <div className="px-3 pt-3 pb-2 border-b border-blue-50">
               <div className="flex items-center justify-between px-3 py-2 bg-blue-50/70 rounded-xl border border-blue-100/60">
                 <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">🌐 Language</span>
-                <div className="relative flex items-center bg-white border border-blue-200/60 rounded-lg px-3 py-1 text-xs font-bold text-slate-600 gap-1 active:bg-primary/10 transition-colors">
-                  <span className="pr-3.5 select-none">{lang === "mz" ? "Mz" : "En"}</span>
-                  <span className="absolute right-2 pointer-events-none text-[8px] text-slate-400">▼</span>
-                  <select
-                    value={lang}
-                    onChange={(e) => setLangCookie(e.target.value)}
-                    aria-label="Select language"
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setLangCookie("en")}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      lang === "en"
+                        ? "bg-primary text-white"
+                        : "bg-white border border-slate-200 text-slate-600 hover:border-primary/40"
+                    }`}
                   >
-                    <option value="mz">Mizo</option>
-                    <option value="en">English</option>
-                  </select>
+                    En
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLangCookie("mz")}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      lang === "mz"
+                        ? "bg-primary text-white"
+                        : "bg-white border border-slate-200 text-slate-600 hover:border-primary/40"
+                    }`}
+                  >
+                    Mz
+                  </button>
                 </div>
               </div>
             </div>

@@ -87,7 +87,7 @@ interface WhyUsItem {
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [lang, setLang] = useState("mz");
+  const [lang, setLang] = useState("en");
   const [activeTab, setActiveTab] = useState<TabType>("categories");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -144,7 +144,7 @@ export default function AdminDashboard() {
   const [aboutWhyTitleEn, setAboutWhyTitleEn] = useState("");
   const [aboutWhyTitleMz, setAboutWhyTitleMz] = useState("");
   const [aboutWhyItems, setAboutWhyItems] = useState<WhyUsItem[]>([]);
-  const [aboutLangTab, setAboutLangTab] = useState<"en" | "mz">("mz");
+  const [aboutLangTab, setAboutLangTab] = useState<"en" | "mz">("en");
 
   const fetchData = async () => {
     setLoading(true);
@@ -242,19 +242,14 @@ export default function AdminDashboard() {
         ]);
       }
     } catch (err) {
-      setErrorMsg("Data lak khawm a harsat rih e.");
+      setErrorMsg("Failed to load data. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const match = document.cookie.match(/lang=([^;]+)/);
-      if (match) {
-        setLang(match[1]);
-      }
-    }
+    // Admin panel is always in English — ignore lang cookie
     fetchData();
   }, []);
 
@@ -289,13 +284,13 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         setNewItemName("");
-        triggerAlert("success", "Option thar siam a ni ta.");
+        triggerAlert("success", "New option created successfully.");
         fetchData();
       } else {
-        triggerAlert("error", data.error || "Siam a hlawhchham.");
+        triggerAlert("error", data.error || "Failed to create.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat rih e.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -319,13 +314,13 @@ export default function AdminDashboard() {
       if (data.success) {
         setEditingId(null);
         setEditingName("");
-        triggerAlert("success", "Option thupui thlak a ni ta.");
+        triggerAlert("success", "Option updated successfully.");
         fetchData();
       } else {
-        triggerAlert("error", data.error || "Thlak a hlawhchham.");
+        triggerAlert("error", data.error || "Update failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat rih e.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -334,7 +329,7 @@ export default function AdminDashboard() {
   const handleDeleteCatLoc = (id: number, name: string) => {
     setConfirmDialog({
       title: activeTab === "categories" ? "Category Delete" : "District Delete",
-      message: `Option "${name}" hi i confirm em?`,
+      message: `Are you sure you want to delete "${name}"?`,
       onConfirm: async () => {
         setSubmitting(true);
         const apiPath = activeTab === "categories"
@@ -344,13 +339,13 @@ export default function AdminDashboard() {
           const res = await fetch(apiPath, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
-            triggerAlert("success", "Delete hlawhtling a ni.");
+            triggerAlert("success", "Deleted successfully.");
             fetchData();
           } else {
-            triggerAlert("error", data.error || "Delete a hlawhchham.");
+            triggerAlert("error", data.error || "Delete failed.");
           }
         } catch (err) {
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -373,13 +368,13 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         setNewTickerText("");
-        triggerAlert("success", "Ticker announcement thar siam a ni.");
+        triggerAlert("success", "Ticker announcement created.");
         fetchData();
       } else {
-        triggerAlert("error", data.error || "Ticker siam a hlawhchham.");
+        triggerAlert("error", data.error || "Failed to create ticker.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -395,13 +390,13 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        triggerAlert("success", "Ticker status thlak a ni ta.");
+        triggerAlert("success", "Ticker status updated.");
         fetchData();
       } else {
         triggerAlert("error", data.error || "Toggling failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -421,13 +416,13 @@ export default function AdminDashboard() {
       if (data.success) {
         setEditingTickerId(null);
         setEditingTickerText("");
-        triggerAlert("success", "Ticker text thlak a ni.");
+        triggerAlert("success", "Ticker text updated.");
         fetchData();
       } else {
-        triggerAlert("error", data.error || "Thlak a hlawhchham.");
+        triggerAlert("error", data.error || "Update failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -436,20 +431,20 @@ export default function AdminDashboard() {
   const handleDeleteTicker = (id: number) => {
     setConfirmDialog({
       title: "Delete Ticker Announcement",
-      message: "Ticker delete hi i confirm em?",
+      message: "Are you sure you want to delete this ticker?",
       onConfirm: async () => {
         setSubmitting(true);
         try {
           const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/tickers/${id}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
-            triggerAlert("success", "Ticker delete a ni.");
+            triggerAlert("success", "Ticker deleted.");
             fetchData();
           } else {
             triggerAlert("error", data.error || "Delete failed.");
           }
         } catch (err) {
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -482,13 +477,13 @@ export default function AdminDashboard() {
         const fileInput = document.getElementById("ad-image-input") as HTMLInputElement;
         if (fileInput) fileInput.value = "";
 
-        triggerAlert("success", "Sidebar Ad thar siam a ni ta.");
+        triggerAlert("success", "Sidebar Ad created successfully.");
         fetchData();
       } else {
         triggerAlert("error", data.error || "Ad uploader failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -504,14 +499,14 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        triggerAlert("success", "Ad status thlak a ni.");
+        triggerAlert("success", "Ad status updated.");
         fetchData();
       } else {
         triggerAlert("error", data.error || "Toggling failed.");
       }
     } catch (err) {
       console.error("handleToggleAd error:", err);
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -520,21 +515,21 @@ export default function AdminDashboard() {
   const handleDeleteAd = (id: number) => {
     setConfirmDialog({
       title: "Delete Ad Banner",
-      message: "Ad banner hi delete i confirm em?",
+      message: "Are you sure you want to delete this ad banner?",
       onConfirm: async () => {
         setSubmitting(true);
         try {
           const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/ads/${id}`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
-            triggerAlert("success", "Ad delete a ni.");
+            triggerAlert("success", "Ad deleted.");
             fetchData();
           } else {
             triggerAlert("error", data.error || "Delete failed.");
           }
         } catch (err) {
           console.error("handleDeleteAd error:", err);
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -559,7 +554,7 @@ export default function AdminDashboard() {
         triggerAlert("error", data.error || "Toggle failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -568,7 +563,7 @@ export default function AdminDashboard() {
   const handleSuspendEmployer = (id: string, name: string) => {
     setConfirmDialog({
       title: "Suspend Employer",
-      message: `Employer "${name}" hi suspend/delete i duh takzet em? A hna ruak dah zawng zawng a bo nghal ang.`,
+      message: `Are you sure you want to suspend/delete employer "${name}"? All their job posts will be removed.`,
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -581,7 +576,7 @@ export default function AdminDashboard() {
             triggerAlert("error", data.error || "Suspension failed.");
           }
         } catch (err) {
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -592,20 +587,20 @@ export default function AdminDashboard() {
   const handleHardDeleteEmployer = (id: string, name: string) => {
     setConfirmDialog({
       title: "⚠️ Permanent Account Deletion",
-      message: `DANGER: Employer "${name}" account te leh a hna ruak dah zawng zawng hi database atangin CHHIAH THLAK ZAWNG A NI DAWN A. Tichuan hmanah kir theih a ni lo. I duh takzet em?`,
+      message: `DANGER: Employer "${name}" and ALL their job posts will be PERMANENTLY deleted from the database. This cannot be undone. Are you sure?`,
       onConfirm: async () => {
         setSubmitting(true);
         try {
           const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/employers/${id}?permanent=true`, { method: "DELETE", credentials: "include" });
           const data = await res.json();
           if (data.success) {
-            triggerAlert("success", `Employer "${name}" account permanent delete a ni tawh.`);
+            triggerAlert("success", `Employer "${name}" has been permanently deleted.`);
             fetchData();
           } else {
             triggerAlert("error", data.error || "Permanent deletion failed.");
           }
         } catch (err) {
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -624,13 +619,13 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        triggerAlert("success", "Report dismiss/reviewed a ni.");
+        triggerAlert("success", "Report dismissed/reviewed.");
         fetchData();
       } else {
         triggerAlert("error", data.error || "Status update failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -639,7 +634,7 @@ export default function AdminDashboard() {
   const handleDeleteDismissedReport = (id: number) => {
     setConfirmDialog({
       title: "Delete Dismissed Report",
-      message: "He report record hi i delete i confirm em? Action hi a chhunzawm thei lo.",
+      message: "Are you sure you want to delete this report record? This action cannot be undone.",
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -648,13 +643,13 @@ export default function AdminDashboard() {
           });
           const data = await res.json();
           if (data.success) {
-            triggerAlert("success", "Dismissed report record a delete tawh.");
+            triggerAlert("success", "Dismissed report record deleted.");
             fetchData();
           } else {
-            triggerAlert("error", data.error || "Delete a hlawhchham.");
+            triggerAlert("error", data.error || "Delete failed.");
           }
         } catch (err) {
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -667,7 +662,7 @@ export default function AdminDashboard() {
     const reportItem = reports.find((r) => r.id === reportId);
     setConfirmDialog({
       title: "Delete Reported Job",
-      message: `Hna rawt "${title}" hi i delete i confirm em?`,
+      message: `Are you sure you want to delete the job post "${title}"?`,
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -687,7 +682,7 @@ export default function AdminDashboard() {
             triggerAlert("error", data.error || "Action failed.");
           }
         } catch (err) {
-          triggerAlert("error", "Server biak pawh a harsat.");
+          triggerAlert("error", "Could not connect to the server.");
         } finally {
           setSubmitting(false);
         }
@@ -729,12 +724,12 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        triggerAlert("success", "About Us page content tlingtla taka khawl a ni e.");
+        triggerAlert("success", "About Us page content saved successfully.");
       } else {
-        triggerAlert("error", data.error || "Khawl a hlawhchham.");
+        triggerAlert("error", data.error || "Save failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -756,7 +751,7 @@ export default function AdminDashboard() {
         triggerAlert("error", data.error || "Toggle failed.");
       }
     } catch (err) {
-      triggerAlert("error", "Server biak pawh a harsat rih e.");
+      triggerAlert("error", "Could not connect to the server.");
     } finally {
       setSubmitting(false);
     }
@@ -792,7 +787,7 @@ export default function AdminDashboard() {
               onClick={handleLogout}
               className="bg-primary hover:bg-primary-container text-white font-bold text-xs px-5 py-2.5 rounded-full transition-colors shadow-sm cursor-pointer border-none"
             >
-              Chhuahna (Logout)
+              Logout
             </button>
           </div>
         </div>
@@ -830,8 +825,8 @@ export default function AdminDashboard() {
         {/* Tab Selection Row */}
         <div className="flex border-b border-outline-variant/30 gap-2 overflow-x-auto select-none">
           {[
-            { id: "categories", label: "Category-te" },
-            { id: "locations", label: "District-te" },
+            { id: "categories", label: "Categories" },
+            { id: "locations", label: "Districts" },
             { id: "tickers", label: t("admin.tickers", lang) },
             { id: "ads", label: t("admin.ads", lang) },
             { id: "employers", label: t("admin.employers", lang) },
@@ -878,11 +873,11 @@ export default function AdminDashboard() {
                 {/* Form */}
                 <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 shadow-md flex flex-col gap-4">
                   <h3 className="title-md text-primary">
-                    {activeTab === "categories" ? "Category Thar Siam" : "District Thar Siam"}
+                    {activeTab === "categories" ? "Add New Category" : "Add New District"}
                   </h3>
                   <form onSubmit={handleCreateCatLoc} className="flex flex-col gap-4">
                     <div>
-                      <label className="label-sm text-on-background/80 mb-1.5 block">Hming</label>
+                      <label className="label-sm text-on-background/80 mb-1.5 block">Name</label>
                       <input
                         type="text"
                         required
@@ -898,7 +893,7 @@ export default function AdminDashboard() {
                       disabled={submitting || !newItemName.trim()}
                       className="w-full bg-primary hover:bg-primary-container disabled:bg-surface-dim disabled:text-on-surface-variant text-on-primary font-bold text-xs py-3 rounded-xl transition-all shadow-sm cursor-pointer"
                     >
-                      {submitting ? "Siam mek..." : "Siam rawh"}
+                      {submitting ? "Creating..." : "Add"}
                     </button>
                   </form>
                 </div>
@@ -913,8 +908,8 @@ export default function AdminDashboard() {
                   <table className="w-full text-left text-sm font-medium border-collapse">
                     <thead>
                       <tr className="border-b border-outline-variant/20 text-on-surface-variant font-bold text-xs uppercase tracking-wider">
-                        <th className="py-3 px-4">Hming</th>
-                        <th className="py-3 px-4 text-right">Rilru</th>
+                        <th className="py-3 px-4">Name</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -977,7 +972,7 @@ export default function AdminDashboard() {
                       disabled={submitting || !newTickerText.trim()}
                       className="w-full bg-primary hover:bg-primary-container disabled:bg-surface-dim disabled:text-on-surface-variant text-on-primary font-bold text-xs py-3 rounded-xl transition-all shadow-sm cursor-pointer"
                     >
-                      {submitting ? "Siam mek..." : "Siam rawh"}
+                      {submitting ? "Creating..." : "Add"}
                     </button>
                   </form>
                 </div>
@@ -988,7 +983,7 @@ export default function AdminDashboard() {
 
                   {tickers.length === 0 ? (
                     <div className="py-12 text-center text-on-surface-variant text-sm font-semibold">
-                      Ticker text siam a la awm lo.
+                      No ticker announcements yet.
                     </div>
                   ) : (
                     <div className="flex flex-col gap-4">
@@ -1108,7 +1103,7 @@ export default function AdminDashboard() {
 
                   {ads.length === 0 ? (
                     <div className="py-12 text-center text-on-surface-variant text-sm font-semibold">
-                      Ad banner dah a la awm lo.
+                      No ad banners uploaded yet.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1156,7 +1151,7 @@ export default function AdminDashboard() {
 
                 {employers.length === 0 ? (
                   <div className="py-12 text-center text-on-surface-variant text-sm font-semibold">
-                    Employer inregistrete an la awm lo.
+                    No employers registered yet.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -1247,7 +1242,7 @@ export default function AdminDashboard() {
 
                 {reports.length === 0 ? (
                   <div className="py-12 text-center text-on-surface-variant text-sm font-semibold">
-                    Reports a la awm lo e.
+                    No reports found.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -1270,7 +1265,7 @@ export default function AdminDashboard() {
                               </span>
                             </td>
                             <td className="py-4 px-4 text-xs font-semibold text-on-surface-variant leading-relaxed max-w-sm">
-                              <p className="font-bold text-error">Chhan: {item.reason}</p>
+                              <p className="font-bold text-error">Reason: {item.reason}</p>
                               {item.details && <p className="mt-1 font-medium text-on-surface-variant/80 select-all">{item.details}</p>}
                             </td>
                             <td className="py-4 px-4">
@@ -1384,17 +1379,17 @@ export default function AdminDashboard() {
                               disabled={submitting}
                               onClick={() => setConfirmDialog({
                                 title: "Reject Job Post",
-                                message: `"${job.title}" hi reject duh i ni em? Employer chuan dashboard-ah "Rejected" a ti ang.`,
+                                message: `Are you sure you want to reject "${job.title}"? The employer will see it marked as "Rejected" in their dashboard.`,
                                 onConfirm: async () => {
                                   setSubmitting(true);
                                   try {
                                     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${job.id}/reject`, { method: "POST", credentials: "include" });
                                     const data = await res.json();
                                     if (data.success) {
-                                      triggerAlert("success", "Job post a reject a ni ta.");
+                                      triggerAlert("success", "Job post rejected.");
                                       fetchData();
                                     } else {
-                                      triggerAlert("error", data.error || "Reject a hlawhchham.");
+                                      triggerAlert("error", data.error || "Reject failed.");
                                     }
                                   } catch { triggerAlert("error", "Server error."); }
                                   finally { setSubmitting(false); }
@@ -1413,17 +1408,17 @@ export default function AdminDashboard() {
                               disabled={submitting}
                               onClick={() => setConfirmDialog({
                                 title: "Approve Job Post",
-                                message: `"${job.title}" hi approve duh i ni em? Approve a ni chuan job hi ${job.durationDays} ni chhung live a ni ang.`,
+                                message: `Are you sure you want to approve "${job.title}"? It will go live for ${job.durationDays} day${job.durationDays !== 1 ? 's' : ''}.`,
                                 onConfirm: async () => {
                                   setSubmitting(true);
                                   try {
                                     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/jobs/${job.id}/approve`, { method: "POST", credentials: "include" });
                                     const data = await res.json();
                                     if (data.success) {
-                                      triggerAlert("success", "Job post a approve a ni ta! Live a ni e.");
+                                      triggerAlert("success", "Job post approved and is now live!");
                                       fetchData();
                                     } else {
-                                      triggerAlert("error", data.error || "Approve a hlawhchham.");
+                                      triggerAlert("error", data.error || "Approval failed.");
                                     }
                                   } catch { triggerAlert("error", "Server error."); }
                                   finally { setSubmitting(false); }
@@ -1450,7 +1445,7 @@ export default function AdminDashboard() {
               <div className="lg:col-span-3 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 shadow-md flex flex-col gap-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-outline-variant/20 pb-4">
                   <div>
-                    <h3 className="title-md text-primary">Hna Ruakte Moderation & Featured Jobs</h3>
+                    <h3 className="title-md text-primary">Job Posts Moderation & Featured Jobs</h3>
                     <p className="text-xs text-on-surface-variant font-sans">Feature dynamic jobs on the home page (max 10). If less than 10, newest jobs will automatically show as fallback.</p>
                   </div>
                   <div className="bg-primary/5 text-primary border border-primary/20 rounded-xl px-4 py-2 text-xs font-bold font-mono">
@@ -1473,7 +1468,7 @@ export default function AdminDashboard() {
                   <table className="w-full text-left text-sm font-medium border-collapse">
                     <thead>
                       <tr className="border-b border-outline-variant/20 text-on-surface-variant font-bold text-xs uppercase tracking-wider">
-                        <th className="py-3 px-4">Hna Hming / Employer</th>
+                        <th className="py-3 px-4">Job Title / Employer</th>
                         <th className="py-3 px-4">Category</th>
                         <th className="py-3 px-4">District</th>
                         <th className="py-3 px-4">Posted Date</th>
@@ -1485,7 +1480,7 @@ export default function AdminDashboard() {
                       {jobs.length === 0 ? (
                         <tr>
                           <td colSpan={6} className="py-12 text-center text-on-surface-variant text-sm font-semibold">
-                            Hna ruak active tar a la awm lo.
+                            No active job posts yet.
                           </td>
                         </tr>
                       ) : (
@@ -1579,7 +1574,7 @@ export default function AdminDashboard() {
                   <table className="w-full text-left text-sm font-medium border-collapse">
                     <thead>
                       <tr className="border-b border-outline-variant/20 text-on-surface-variant font-bold text-xs uppercase tracking-wider">
-                        <th className="py-3 px-4">Hna Hming / Employer</th>
+                        <th className="py-3 px-4">Job Title / Employer</th>
                         <th className="py-3 px-4">Category</th>
                         <th className="py-3 px-4">District</th>
                         <th className="py-3 px-4">Expired Date</th>
@@ -1591,7 +1586,7 @@ export default function AdminDashboard() {
                       {jobs.filter(j => j.status === "expired" || (j.expiresAt && new Date(j.expiresAt) <= new Date() && j.status === "live")).length === 0 ? (
                         <tr>
                           <td colSpan={6} className="py-12 text-center text-on-surface-variant text-sm font-semibold">
-                            Hna ruak tar expired a la awm lo.
+                            No expired job posts found.
                           </td>
                         </tr>
                       ) : (
@@ -1636,7 +1631,7 @@ export default function AdminDashboard() {
                                     type="button"
                                     onClick={() => setConfirmDialog({
                                       title: "Delete Expired Job",
-                                      message: `"${job.title}" hi delete i duh takzet em? Algolia index atang pawhin nuaibo a ni ang.`,
+                                      message: `Are you sure you want to delete "${job.title}"? It will also be removed from the Algolia search index.`,
                                       onConfirm: async () => {
                                         setSubmitting(true);
                                         try {
@@ -1646,10 +1641,10 @@ export default function AdminDashboard() {
                                           });
                                           const data = await res.json();
                                           if (data.success) {
-                                            triggerAlert("success", "Hna puanzar delete hlawhtling a ni ta.");
+                                            triggerAlert("success", "Job post deleted successfully.");
                                             fetchData();
                                           } else {
-                                            triggerAlert("error", data.error || "Delete a hlawhchham.");
+                                            triggerAlert("error", data.error || "Delete failed.");
                                           }
                                         } catch {
                                           triggerAlert("error", "Server error.");

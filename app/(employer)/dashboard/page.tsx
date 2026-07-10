@@ -9,7 +9,7 @@ export default async function DashboardPage() {
   // 1. Verify Employer Session Auth
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("employer_session")?.value;
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   if (!sessionCookie) {
     redirect("/login");

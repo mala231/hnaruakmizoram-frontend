@@ -5,7 +5,7 @@ import { verifyJWT } from "@/lib/auth";
 
 export default async function AboutPage() {
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
   const sessionCookie = cookieStore.get("employer_session")?.value;
 
   let isLoggedIn = false;

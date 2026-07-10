@@ -79,7 +79,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
   const sessionCookie = cookieStore.get("employer_session")?.value;
 
   let isLoggedIn = false;

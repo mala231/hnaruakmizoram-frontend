@@ -72,7 +72,7 @@ function CategoryIcon({ name }: { name: string }) {
 export default async function HomePage({ searchParams }: HomePageProps) {
   const { sortBy } = await searchParams;
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   // 1. Fetch cached categories, districts, and active banner advertisements
   let categories: any[] = [];

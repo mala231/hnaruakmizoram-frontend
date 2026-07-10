@@ -23,7 +23,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const { id } = await params;
   const { query, locationId, sortBy } = await searchParams;
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   // 1. Fetch cached categories, locations/districts, and active banner advertisements
   let categories: any[] = [];

@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const { id } = await params;
   const cookieStore = await cookies();
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   // 1. Fetch job post with relations (shared cache with generateMetadata)
   const job = await getJobById(id);

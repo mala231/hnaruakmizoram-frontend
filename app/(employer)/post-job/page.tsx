@@ -6,7 +6,7 @@ import PostJobForm from "@/components/PostJobForm";
 export default async function PostJobPage() {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("employer_session")?.value;
-  const lang = cookieStore.get("lang")?.value || "mz";
+  const lang = cookieStore.get("lang")?.value || "en";
 
   if (!sessionCookie) {
     redirect("/login?redirect=/post-job");
