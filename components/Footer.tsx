@@ -26,7 +26,16 @@ export default function Footer({ lang }: FooterProps) {
 
           {/* Column 1: Brand & Logo */}
           <div className="flex flex-col gap-5 items-start">
-            <Link href="/" className="flex items-center justify-start group h-14 overflow-hidden">
+            <Link
+              href="/"
+              onClick={(e) => {
+                if (pathname === "/") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className="flex items-center justify-start group h-14 overflow-hidden"
+            >
               <Image
                 src="/logohnaruakmizoram.png"
                 alt="Hnaruak Mizoram Logo"

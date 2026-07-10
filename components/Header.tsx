@@ -147,7 +147,16 @@ function HeaderContent({
 
         {/* Logo and Mobile Controls */}
         <div className="flex items-center justify-between w-full md:w-auto gap-4">
-          <Link href="/" className="flex items-center justify-center group shrink-0 h-14 md:h-16 overflow-hidden">
+          <Link
+            href="/"
+            onClick={(e) => {
+              if (pathname === "/") {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            className="flex items-center justify-center group shrink-0 h-14 md:h-16 overflow-hidden"
+          >
             <Image
               src="/logohnaruakmizoram.png"
               alt="Hnaruak Mizoram Logo"
